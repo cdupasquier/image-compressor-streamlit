@@ -3,7 +3,7 @@ from PIL import Image
 import io
 import numpy as np
 from skimage.metrics import structural_similarity as ssim
-import imghdr
+
 
 # === PWA integration ===
 st.markdown("""
@@ -100,7 +100,9 @@ if uploaded_file:
     # COMPRESSION
     # ------------------------------
     if format_choice == "Auto (recommandé)":
-        if imghdr.what(uploaded_file) in ["png", "webp"]:
+        # Détection automatique du format via Pillow
+        detected_format = Image.open(uploaded_file).format.lower()
+        if detected_format in ["png", "webp"]:
             format_choice = "WEBP"
         elif "transparency" in image.info:
             format_choice = "PNG"
@@ -180,6 +182,6 @@ if st.session_state.stats:
     st.download_button(
         label="⬇️ Télécharger l’image compressée",
         data=st.session_state.compressed_data,
-        file_name=f"compressed_{st.session_state.format_used.lower()}.{st.session_state.format_used.lower()}",
+        file_name=f"compressed_image.{st.session_state.format_used.lower()}",
         mime=f"image/{st.session_state.format_used.lower()}"
     )
